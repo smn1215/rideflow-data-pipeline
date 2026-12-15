@@ -1,0 +1,95 @@
+version: 2
+models:
+- name: dim_rider
+  description: SCD Type 2 rider dimension (one row per rider per membership-plan version).
+  columns:
+  - name: rider_key
+    data_tests:
+    - unique
+    - not_null
+  - name: rider_id
+    data_tests:
+    - not_null
+  - name: valid_from
+    data_tests:
+    - not_null
+  - name: is_current
+    data_tests:
+    - not_null
+- name: dim_city
+  columns:
+  - name: city_code
+    data_tests:
+    - unique
+    - not_null
+- name: dim_vehicle
+  columns:
+  - name: vehicle_id
+    data_tests:
+    - unique
+    - not_null
+- name: dim_driver
+  columns:
+  - name: driver_id
+    data_tests:
+    - unique
+    - not_null
+- name: dim_date
+  columns:
+  - name: date_day
+    data_tests:
+    - unique
+    - not_null
+- name: fct_trips
+  description: One row per completed trip, attributed to the rider's plan at trip time.
+  columns:
+  - name: trip_id
+    data_tests:
+    - unique
+    - not_null
+  - name: rider_key
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_rider')
+          field: rider_key
+  - name: city_code
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_city')
+          field: city_code
+  - name: vehicle_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_vehicle')
+          field: vehicle_id
+  - name: driver_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_driver')
+          field: driver_id
+  - name: date_day
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_date')
+          field: date_day
+  - name: rider_plan_at_trip
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - free
+          - plus
+          - premium
+- name: fct_daily_revenue
+  description: Grain city x vehicle_type x day.
+  columns:
+  - name: revenue
+    data_tests:
+    - not_null

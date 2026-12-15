@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: bronze
+    description: Raw, as-ingested tables (plus _source_file / _loaded_at audit columns).
+    database: "{{ env_var('SNOWFLAKE_DATABASE', 'RIDEFLOW') }}"
+    schema: BRONZE
+    # The pipeline reloads Bronze daily, so data older than a day means the load did not run.
+    # Check with: dbt source freshness
+    config:
+      loaded_at_field: _loaded_at
+      freshness:
+        warn_after: {count: 1, period: day}
+        error_after: {count: 2, period: day}
+    tables:
+      - name: bronze_riders
+      - name: bronze_drivers
+      - name: bronze_vehicles
+      - name: bronze_payments
+      - name: bronze_trip_events
+      - name: bronze_pricing_rules

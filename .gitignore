@@ -1,0 +1,26 @@
+# Secrets
+.env
+**/.env
+
+# Airflow runtime
+airflow/logs/
+airflow/config/*
+
+# dbt build output
+rideflow_dbt/target/
+rideflow_dbt/dbt_packages/
+rideflow_dbt/logs/
+rideflow_dbt/.user.yml
+dbt_docs_target/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+!airflow/config/.gitkeep

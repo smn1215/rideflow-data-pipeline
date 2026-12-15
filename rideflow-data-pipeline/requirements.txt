@@ -1,0 +1,6 @@
+requests
+flask
+pandas
+snowflake-connector-python
+dbt-snowflake
+great-expectations

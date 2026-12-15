@@ -1,0 +1,6 @@
+city_code,city_name,country,timezone
+NYC,New York,US,America/New_York
+SFO,San Francisco,US,America/Los_Angeles
+LON,London,UK,Europe/London
+BER,Berlin,DE,Europe/Berlin
+BLR,Bengaluru,IN,Asia/Kolkata

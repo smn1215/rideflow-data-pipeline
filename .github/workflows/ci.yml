@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install great-expectations pandas requests flask dbt-snowflake
+
+      - name: Python syntax check
+        run: python -m compileall -q ingestion airflow/dags
+
+      - name: Great Expectations checks on the sample data
+        run: python airflow/dags/validate_expectations.py --source local
+
+      - name: dbt parse (validates models, tests, macros, snapshot and seed config)
+        working-directory: rideflow_dbt
+        env:
+          # dbt parse does not connect to Snowflake; placeholders satisfy profiles.yml.
+          SNOWFLAKE_ACCOUNT: placeholder
+          SNOWFLAKE_USER: placeholder
+          SNOWFLAKE_PASSWORD: placeholder
+          SNOWFLAKE_WAREHOUSE: placeholder
+          SNOWFLAKE_DATABASE: RIDEFLOW
+          SNOWFLAKE_SCHEMA: BRONZE
+        run: dbt parse --profiles-dir .

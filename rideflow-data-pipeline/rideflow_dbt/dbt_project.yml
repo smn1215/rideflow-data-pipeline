@@ -1,0 +1,32 @@
+name: 'rideflow_dbt'
+version: '1.0.0'
+profile: 'rideflow_dbt'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Medallion layers. The generate_schema_name macro maps +schema straight to the
+# Snowflake schema names (SILVER / GOLD), not to <target_schema>_<custom>.
+models:
+  rideflow_dbt:
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: view
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
+
+seeds:
+  rideflow_dbt:
+    +schema: silver

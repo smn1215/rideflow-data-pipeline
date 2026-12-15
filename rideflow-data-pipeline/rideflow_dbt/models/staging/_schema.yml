@@ -1,0 +1,107 @@
+version: 2
+models:
+- name: stg_trips
+  description: One row per trip event, flattened from the JSON VARIANT.
+  columns:
+  - name: trip_id
+    data_tests:
+    - unique
+    - not_null
+  - name: rider_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_riders')
+          field: rider_id
+  - name: vehicle_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('stg_vehicles')
+          field: vehicle_id
+  - name: status
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - completed
+          - cancelled_rider
+          - cancelled_driver
+          - no_show
+  - name: city_code
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('city_reference')
+          field: city_code
+  - name: vehicle_type
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - scooter
+          - ebike
+          - car_economy
+          - car_premium
+- name: stg_riders
+  columns:
+  - name: rider_id
+    data_tests:
+    - unique
+    - not_null
+  - name: membership_plan
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - free
+          - plus
+          - premium
+- name: stg_drivers
+  columns:
+  - name: driver_id
+    data_tests:
+    - unique
+    - not_null
+- name: stg_vehicles
+  columns:
+  - name: vehicle_id
+    data_tests:
+    - unique
+    - not_null
+- name: stg_payments
+  description: De-duplicated payments with valid positive amounts, USD only.
+  columns:
+  - name: payment_id
+    data_tests:
+    - unique
+    - not_null
+  - name: trip_id
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('stg_trips')
+          field: trip_id
+  - name: currency
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - USD
+  - name: payment_method
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - card
+          - wallet
+          - apple_pay
+          - google_pay
+          - unknown
+- name: stg_pricing_rules
+  columns:
+  - name: city_code
+    data_tests:
+    - not_null
